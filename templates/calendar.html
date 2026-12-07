@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="container my-4">
+    <h1 class="mb-4 display-5">The Lineup</h1>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close position-absolute end-0 me-2" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    <div id="calendar"></div>
+
+    {{ saved_events|json_script:"saved-events" }}
+<!-- For the extra details -->
+    <div class="modal fade" id="editEventModal" tabindex="-1" aria-labelledby="editEventModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editEventModalLabel">Event Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="{% url 'update_event' %}" method="POST">
+                    {% csrf_token %}
+                <div class="modal-body">
+                    <h5 id="modalEventName"></h5>
+                    <p class="mb-1"><strong>Date:</strong> <span id="modalEventDate"></span></p>
+                    <p class="mb-1"><strong>Time:</strong> <span id="modalEventTime"></span></p>
+                    <p class="mb-1"><strong>Venue:</strong> <span id="modalVenueName"></span></p>
+                    <p class="mb-3"><strong>City:</strong> <span id="modalVenueCity"></span></p>
+                    <hr>
+                    <input type="hidden" name="event_id" id="modalEventId">
+                    <div class="mb-3">
+                        <label for="modalEventStatus" class="form-label">Event Status</label>
+                        <select class="form-select" id="modalEventStatus" name="status_of_event">
+                            <option value="PLANNED">Planned</option>
+                            <option value="ATTENDED">Attended</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="modalEventNotes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="modalEventNotes" rows="3" name="notes"></textarea>
+                    </div>
+                </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-outline-primary" id="saveEventChanges">Save Changes</button>
+                        <button type="submit" class="btn btn-outline-danger" formaction="{% url 'delete_event' %}" formmethod="POST" formnovalidate onclick="return confirm('Are you sure you want to delete {{ event_name }}?')" id="deleteEventButton">
+                            <i class="bi bi-trash3"></i> Delete Event
+                        </button>
+                    </div>
+                 </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
